@@ -9,13 +9,10 @@ import {
   CheckCircle2,
   Copy,
   CreditCard,
-  FileCheck,
   IndianRupee,
   Laptop,
   Printer,
   ShieldCheck,
-  Sparkles,
-  Upload,
   User,
   X,
 } from "lucide-react";
@@ -30,63 +27,12 @@ import {
 import { EDITORIAL_EASE, RollButton } from "./motion/MotionPrimitives.jsx";
 import { WhatsAppIcon } from "./WhatsAppIcon.jsx";
 
-const ACCEPTED_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"];
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-
-const DOCUMENT_SLOTS = [
-  {
-    field: "aadhaarDoc",
-    icon: FileCheck,
-    iconClass: "text-[#896347]",
-    titleMr: "आधार कार्ड प्रत (Aadhaar)",
-    titleHi: "आधार कार्ड की कॉपी (Aadhaar)",
-    titleEn: "Aadhaar Card Copy",
-    subtitleMr: "PDF / JPG / PNG (कमाल 5 MB)",
-    subtitleHi: "PDF / JPG / PNG (अधिकतम 5 MB)",
-    subtitleEn: "PDF / JPG / PNG (max 5 MB)",
-    ctaMr: "फाईल निवडा",
-    ctaHi: "फाइल चुनें",
-    ctaEn: "Choose File",
-    fullSpan: false,
-  },
-  {
-    field: "panDoc",
-    icon: FileCheck,
-    iconClass: "text-[#896347]",
-    titleMr: "पॅन कार्ड प्रत (PAN Card)",
-    titleHi: "पैन कार्ड की कॉपी (PAN Card)",
-    titleEn: "PAN Card Copy",
-    subtitleMr: "PDF / JPG / PNG (कमाल 5 MB)",
-    subtitleHi: "PDF / JPG / PNG (अधिकतम 5 MB)",
-    subtitleEn: "PDF / JPG / PNG (max 5 MB)",
-    ctaMr: "फाईल निवडा",
-    ctaHi: "फाइल चुनें",
-    ctaEn: "Choose File",
-    fullSpan: false,
-  },
-  {
-    field: "incomeDoc",
-    icon: Upload,
-    iconClass: "text-[#896347]",
-    titleMr: "बँक स्टेटमेंट / सॅलरी स्लिप / 7-12 उतारा",
-    titleHi: "बैंक स्टेटमेंट / सैलरी स्लिप / 7-12 रिकॉर्ड",
-    titleEn: "Bank Statement / Salary Slip / 7-12 Extract",
-    subtitleMr: "मागील 3 महिन्यांचे स्टेटमेंट",
-    subtitleHi: "पिछले 3 महीनों का स्टेटमेंट",
-    subtitleEn: "Last 3 months of statements",
-    ctaMr: "स्टेटमेंट जोडा",
-    ctaHi: "स्टेटमेंट चुनें",
-    ctaEn: "Upload Statement",
-    fullSpan: true,
-  },
-];
-
 const WIZARD_STEPS = [
   { key: "personal", icon: User },
   { key: "kyc", icon: CreditCard },
   { key: "employment", icon: Briefcase },
   { key: "loan", icon: IndianRupee },
-  { key: "documents", icon: Upload },
+  { key: "review", icon: CheckCircle2 },
 ];
 
 export function ApplyModal() {
@@ -96,6 +42,7 @@ export function ApplyModal() {
     closeApplyModal,
     selectedLoanType,
     loanProducts,
+    calculateEmi,
     submitApplication,
     siteSettings,
   } = useLoan();
@@ -107,6 +54,7 @@ export function ApplyModal() {
   const [submittedRecord, setSubmittedRecord] = useState(null);
   const [copiedId, setCopiedId] = useState(false);
   const [errors, setErrors] = useState({});
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     mobile: "",
@@ -117,15 +65,13 @@ export function ApplyModal() {
     aadhaar: "",
     pan: "",
     employment: "Salaried",
+    customEmployment: "",
     company: "",
     income: 45000,
     loanType: selectedLoanType || "personal",
     amount: 500000,
     tenure: 36,
     purpose: "",
-    aadhaarDoc: null,
-    panDoc: null,
-    incomeDoc: null,
   });
 
   useEffect(() => {
@@ -139,10 +85,24 @@ export function ApplyModal() {
       setStep(1);
       setSubmittedRecord(null);
       setErrors({});
+      setTermsAccepted(false);
     }
   }, [isApplyModalOpen]);
 
   const whatsappNumber = siteSettings?.whatsappNumber || "918010061527";
+
+  const selectedProduct =
+    loanProducts.find((item) => item.id === formData.loanType) || loanProducts[0];
+  const activeRate = selectedProduct ? parseFloat(selectedProduct.rate) : 10.5;
+  const previewEmi = calculateEmi(
+    Number(formData.amount) || 0,
+    activeRate,
+    Number(formData.tenure) || 12,
+  );
+  const resolvedEmployment =
+    formData.employment === "Other"
+      ? formData.customEmployment.trim() || "Other"
+      : formData.employment;
 
   const handleFieldChange = (event) => {
     const { name, value } = event.target;
@@ -150,28 +110,9 @@ export function ApplyModal() {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
-  };
-
-  const handleFileChange = (field) => (event) => {
-    const file = event.target.files?.[0];
-    if (
-      file &&
-      (file.size > MAX_FILE_BYTES || !ACCEPTED_FILE_TYPES.includes(file.type))
-    ) {
-      event.target.value = "";
-      setFormData((prev) => ({ ...prev, [field]: null }));
-      setErrors((prev) => ({
-        ...prev,
-        documents: pickLang(lang, {
-          mr: "PDF, JPG किंवा PNG फाईल निवडा (कमाल 5 MB).",
-          hi: "कृपया PDF, JPG या PNG फाइल चुनें (अधिकतम 5 MB)।",
-          en: "Choose a PDF, JPG or PNG file up to 5 MB.",
-        }),
-      }));
-      return;
+    if (name === "employment" && value !== "Other" && errors.customEmployment) {
+      setErrors((prev) => ({ ...prev, customEmployment: null }));
     }
-    setFormData((prev) => ({ ...prev, [field]: file?.name || null }));
-    setErrors((prev) => ({ ...prev, documents: null }));
   };
 
   const validateStep = (targetStep) => {
@@ -199,11 +140,11 @@ export function ApplyModal() {
         });
       }
     } else if (targetStep === 2) {
-      if (formData.aadhaar.replace(/\D/g, "").length !== 12) {
+      if (!/^\d{12}$/.test(formData.aadhaar)) {
         nextErrors.aadhaar = pickLang(lang, {
-          mr: "12 अंकी वैध आधार क्रमांक टाका",
-          hi: "मान्य 12 अंकों का आधार नंबर दर्ज करें",
-          en: "Valid 12-digit Aadhaar required",
+          mr: "केवळ 12 अंकी वैध आधार क्रमांक टाका",
+          hi: "केवल 12 अंकों का मान्य आधार नंबर दर्ज करें",
+          en: "Please enter a valid 12-digit Aadhaar number",
         });
       }
       if (
@@ -217,6 +158,16 @@ export function ApplyModal() {
         });
       }
     } else if (targetStep === 3) {
+      if (
+        formData.employment === "Other" &&
+        !formData.customEmployment.trim()
+      ) {
+        nextErrors.customEmployment = pickLang(lang, {
+          mr: "कृपया तुमचा रोजगाराचा प्रकार लिहा",
+          hi: "कृपया अपना रोजगार प्रकार दर्ज करें",
+          en: "Please enter your employment type",
+        });
+      }
       if (!formData.income || Number(formData.income) < 10000) {
         nextErrors.income = pickLang(lang, {
           mr: "किमान मासिक उत्पन्न ₹10,000 असावे",
@@ -257,11 +208,24 @@ export function ApplyModal() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (step !== 5 || !event.currentTarget.querySelector("#terms")?.checked) {
+    if (step !== 5) return;
+    if (!termsAccepted) {
+      setErrors((prev) => ({
+        ...prev,
+        terms: pickLang(lang, {
+          mr: "पुढे जाण्यापूर्वी कृपया अटी व शर्ती मान्य करा.",
+          hi: "आगे बढ़ने से पहले कृपया नियम एवं शर्तें स्वीकार करें।",
+          en: "Please accept the declaration before sending.",
+        }),
+      }));
       return;
     }
 
-    const record = submitApplication(formData);
+    const payload = {
+      ...formData,
+      employment: resolvedEmployment,
+    };
+    const record = submitApplication(payload);
     setSubmittedRecord(record);
 
     const shareUrl = buildApplicationWhatsAppUrl(record, lang, whatsappNumber);
@@ -824,11 +788,27 @@ export function ApplyModal() {
                             <input
                               type="text"
                               name="aadhaar"
-                              maxLength={14}
+                              inputMode="numeric"
+                              pattern="[0-9]{12}"
+                              maxLength={12}
                               value={formData.aadhaar}
-                              onChange={handleFieldChange}
-                              placeholder="1234-5678-9012"
-                              className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-[#171715] font-mono ${
+                              onChange={(e) => {
+                                const digitsOnly = e.target.value
+                                  .replace(/\D/g, "")
+                                  .slice(0, 12);
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  aadhaar: digitsOnly,
+                                }));
+                                if (errors.aadhaar) {
+                                  setErrors((prev) => ({
+                                    ...prev,
+                                    aadhaar: null,
+                                  }));
+                                }
+                              }}
+                              placeholder="123456789012"
+                              className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-[#171715] font-mono tracking-wider ${
                                 errors.aadhaar
                                   ? "border-red-500 bg-red-50"
                                   : "border-[#d9d4ca] bg-white"
@@ -952,8 +932,48 @@ export function ApplyModal() {
                                   en: "Doctor / CA / Lawyer",
                                 })}
                               </option>
+                              <option value="Other">
+                                {pickLang(lang, {
+                                  mr: "इतर (Other)",
+                                  hi: "अन्य (Other)",
+                                  en: "Other",
+                                })}
+                              </option>
                             </select>
                           </div>
+
+                          {formData.employment === "Other" && (
+                            <div>
+                              <label className="block text-xs font-bold text-[#32322e] mb-1">
+                                {pickLang(lang, {
+                                  mr: "तुमचा रोजगाराचा प्रकार लिहा *",
+                                  hi: "अपना रोजगार प्रकार लिखें *",
+                                  en: "Enter Your Employment Type *",
+                                })}
+                              </label>
+                              <input
+                                type="text"
+                                name="customEmployment"
+                                value={formData.customEmployment}
+                                onChange={handleFieldChange}
+                                placeholder={pickLang(lang, {
+                                  mr: "उदा. फ्रीलान्सर, शिक्षक, कंत्राटदार...",
+                                  hi: "उदा. फ्रीलांसर, शिक्षक, ठेकेदार...",
+                                  en: "e.g. Freelancer, Teacher, Contractor...",
+                                })}
+                                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm text-[#171715] ${
+                                  errors.customEmployment
+                                    ? "border-red-500 bg-red-50"
+                                    : "border-[#d9d4ca] bg-white"
+                                }`}
+                              />
+                              {errors.customEmployment && (
+                                <p className="text-xs text-red-600 mt-1">
+                                  {errors.customEmployment}
+                                </p>
+                              )}
+                            </div>
+                          )}
 
                           <div>
                             <label className="block text-xs font-bold text-[#32322e] mb-1">
@@ -1180,94 +1200,212 @@ export function ApplyModal() {
                       {step === 5 && (
                         <div className="space-y-4">
                           <h4 className="text-base font-bold text-[#171715] border-b border-[#e8e2d7] pb-2 flex items-center gap-2">
-                            <Upload className="w-4 h-4 text-[#896347]" />
+                            <CheckCircle2 className="w-4 h-4 text-[#896347]" />
                             <span>
                               {pickLang(lang, {
-                                mr: "पायरी 5: कागदपत्रे अपलोड (प्रत जोडा)",
-                                hi: "चरण 5: दस्तावेज़ अपलोड करें",
-                                en: "Step 5: Document Upload",
+                                mr: "पायरी 5: माहिती तपासा आणि व्हॉट्सॲपवर पाठवा",
+                                hi: "चरण 5: विवरण जांचें और व्हाट्सएप पर भेजें",
+                                en: "Step 5: Review Details & Send on WhatsApp",
                               })}
                             </span>
                           </h4>
 
                           <p className="text-xs text-[#6e6c63]">
                             {pickLang(lang, {
-                              mr: "कागदपत्रे अपलोड केल्याने 24 तासांच्या आत जलद वितरण शक्य होते. (PDF / JPG / PNG स्वीकारले जातात).",
-                              hi: "दस्तावेज़ चुनने से 24 घंटे के भीतर त्वरित स्वीकृति में मदद मिलती है (PDF / JPG / PNG समर्थित)।",
-                              en: "Uploading clear copies expedites loan sanction within 24 hours (PDF / JPG / PNG supported).",
+                              mr: "तुम्ही भरलेली सर्व माहिती तपासा आणि थेट व्हॉट्सॲपवर पाठवा.",
+                              hi: "कृपया दर्ज किया गया विवरण जांचें और सीधे व्हाट्सएप पर भेजें।",
+                              en: "Review your entered loan details below and send directly to our specialist on WhatsApp.",
                             })}
                           </p>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {DOCUMENT_SLOTS.map((slot) => {
-                              const SlotIcon = slot.icon;
-                              return (
-                                <label
-                                  key={slot.field}
-                                  className={`border-2 border-dashed border-[#d8d0c3] hover:border-[#ae886b] rounded-2xl p-4 text-center cursor-pointer bg-[#faf7f2] hover:bg-[#f4ece2]/60 transition-all block min-w-0 ${
-                                    slot.fullSpan ? "sm:col-span-2" : ""
-                                  }`}
-                                >
-                                  <SlotIcon
-                                    className={`w-6 h-6 ${slot.iconClass} mx-auto mb-1`}
-                                  />
-                                  <span className="text-xs font-bold text-[#171715] block">
+                          <div className="bg-[#f7f4ee] border border-[#e2dcd2] rounded-2xl p-4 space-y-3 text-xs">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-[#e5dfd4]">
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "अर्जदाराचे नाव",
+                                    hi: "आवेदक का नाम",
+                                    en: "Applicant Name",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715]">
+                                  {formData.name}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "मोबाईल नंबर",
+                                    hi: "मोबाइल नंबर",
+                                    en: "Mobile Number",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715] tabular-nums">
+                                  {formData.mobile}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "शहर / राज्य",
+                                    hi: "शहर / राज्य",
+                                    en: "City / State",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715]">
+                                  {formData.city}, {formData.state}
+                                </span>
+                              </div>
+                              {formData.email && (
+                                <div>
+                                  <span className="text-[11px] text-[#6e6c63] block">
                                     {pickLang(lang, {
-                                      mr: slot.titleMr,
-                                      hi: slot.titleHi,
-                                      en: slot.titleEn,
+                                      mr: "ईमेल पत्ता",
+                                      hi: "ईमेल पता",
+                                      en: "Email",
                                     })}
                                   </span>
-                                  <span className="text-[10px] text-[#6e6c63]">
-                                    {pickLang(lang, {
-                                      mr: slot.subtitleMr,
-                                      hi: slot.subtitleHi,
-                                      en: slot.subtitleEn,
-                                    })}
+                                  <span className="font-bold text-[#171715] break-all">
+                                    {formData.email}
                                   </span>
-                                  <input
-                                    type="file"
-                                    accept="application/pdf,image/jpeg,image/png"
-                                    onChange={handleFileChange(slot.field)}
-                                    className="nova-file"
-                                  />
-                                  <span className="mt-2 inline-block text-[10px] bg-[#ebe4d8] text-[#32322e] px-2 py-0.5 rounded font-semibold">
-                                    {pickLang(lang, {
-                                      mr: slot.ctaMr,
-                                      hi: slot.ctaHi,
-                                      en: slot.ctaEn,
-                                    })}
-                                  </span>
-                                </label>
-                              );
-                            })}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-[#e5dfd4]">
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "आधार क्रमांक",
+                                    hi: "आधार नंबर",
+                                    en: "Aadhaar Number",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715] font-mono">
+                                  {formData.aadhaar}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "पॅन कार्ड क्रमांक",
+                                    hi: "पैन नंबर",
+                                    en: "PAN Number",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715] font-mono uppercase">
+                                  {formData.pan}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "रोजगार प्रकार",
+                                    hi: "रोजगार प्रकार",
+                                    en: "Employment Type",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715]">
+                                  {resolvedEmployment}
+                                  {formData.company ? ` (${formData.company})` : ""}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "मासिक निव्वळ उत्पन्न",
+                                    hi: "मासिक शुद्ध आय",
+                                    en: "Monthly Net Income",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715] tabular-nums">
+                                  {formatINR(formData.income)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "कर्ज योजना",
+                                    hi: "ऋण योजना",
+                                    en: "Loan Type",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#896347]">
+                                  {selectedProduct
+                                    ? pickLang(lang, {
+                                        mr: selectedProduct.nameMr,
+                                        hi:
+                                          selectedProduct.nameHi ||
+                                          selectedProduct.nameEn,
+                                        en: selectedProduct.nameEn,
+                                      })
+                                    : formData.loanType}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "कर्ज रक्कम",
+                                    hi: "ऋण राशि",
+                                    en: "Loan Amount",
+                                  })}
+                                </span>
+                                <span className="font-black text-[#171715] tabular-nums">
+                                  {formatINR(formData.amount)}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "कालावधी / अंदाजित EMI",
+                                    hi: "अवधि / अनुमानित EMI",
+                                    en: "Tenure / Est. EMI",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715] tabular-nums">
+                                  {formData.tenure}{" "}
+                                  {pickLang(lang, {
+                                    mr: "महिने",
+                                    hi: "महीने",
+                                    en: "mo",
+                                  })}{" "}
+                                  • {formatINR(previewEmi)}/mo
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[11px] text-[#6e6c63] block">
+                                  {pickLang(lang, {
+                                    mr: "उद्देश",
+                                    hi: "उद्देश्य",
+                                    en: "Purpose",
+                                  })}
+                                </span>
+                                <span className="font-bold text-[#171715]">
+                                  {formData.purpose}
+                                </span>
+                              </div>
+                            </div>
                           </div>
 
-                          <p className="text-xs text-[#6e6c63]">
-                            {pickLang(lang, {
-                              mr: "फाईल येथे निवडा; WhatsApp मध्ये स्वतंत्रपणे जोडा. तुमचा अर्ज या ब्राउझरमध्ये जतन केला जातो.",
-                              hi: "फाइल यहां चुनें और व्हाट्सएप में अलग से संलग्न करें। आपका आवेदन इस ब्राउज़र में सहेजा जाता है।",
-                              en: "Files are selected locally; attach them separately in WhatsApp. Your application is saved in this browser.",
-                            })}
-                          </p>
-
-                          {errors.documents && (
-                            <p role="alert" className="text-xs text-red-600">
-                              {errors.documents}
-                            </p>
-                          )}
-
-                          <div className="flex items-center gap-2 pt-2">
+                          <div className="flex items-start gap-2 pt-1">
                             <input
                               type="checkbox"
                               id="terms"
-                              required
-                              defaultChecked={false}
-                              className="rounded accent-[#896347]"
+                              checked={termsAccepted}
+                              onChange={(e) => {
+                                setTermsAccepted(e.target.checked);
+                                if (e.target.checked && errors.terms) {
+                                  setErrors((prev) => ({ ...prev, terms: null }));
+                                }
+                              }}
+                              className="mt-0.5 rounded accent-[#896347] cursor-pointer"
                             />
                             <label
                               htmlFor="terms"
-                              className="text-[11px] text-[#4b4b45]"
+                              className="text-[11px] text-[#4b4b45] cursor-pointer"
                             >
                               {pickLang(lang, {
                                 mr: "मी सर्व अटी व शर्ती मान्य करतो आणि दिलेली सर्व माहिती सत्य असल्याचे घोषित करतो.",
@@ -1276,6 +1414,12 @@ export function ApplyModal() {
                               })}
                             </label>
                           </div>
+
+                          {errors.terms && (
+                            <p role="alert" className="text-xs text-red-600">
+                              {errors.terms}
+                            </p>
+                          )}
                         </div>
                       )}
                     </motion.div>
@@ -1319,13 +1463,13 @@ export function ApplyModal() {
                       <RollButton
                         key="submit-application"
                         type="submit"
-                        className="px-7 py-3 bg-[#171715] hover:bg-[#896347] text-white text-sm font-black"
-                        icon={<Sparkles className="w-4 h-4 text-[#dfc4ad]" />}
+                        className="px-6 py-3 bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-black shadow-[0_14px_28px_-12px_rgba(37,211,102,0.55)]"
+                        icon={<WhatsAppIcon className="w-4 h-4" />}
                       >
                         {pickLang(lang, {
-                          mr: "अर्ज सबमिट करा (Submit)",
-                          hi: "आवेदन सबमिट करें (Submit)",
-                          en: "Submit Loan Application",
+                          mr: "व्हॉट्सॲपवर पाठवा",
+                          hi: "व्हाट्सएप पर भेजें",
+                          en: "Send on WhatsApp",
                         })}
                       </RollButton>
                     )}
