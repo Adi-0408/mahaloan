@@ -20,6 +20,11 @@ export function useSmoothScroll(isPaused = false) {
       smoothWheel: true,
       wheelMultiplier: 0.92,
       touchMultiplier: 1.4,
+      allowNestedScroll: true,
+      prevent: (node) =>
+        Boolean(
+          node.closest?.('[role="dialog"], [role="listbox"], [data-lenis-prevent]'),
+        ),
     });
     lenisRef.current = lenis;
 

@@ -254,6 +254,7 @@ export function ApplyModal() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="apply-dialog-title"
+          data-lenis-prevent
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -265,7 +266,7 @@ export function ApplyModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.97 }}
             transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
-            className="relative w-full max-w-xl bg-[#fffdfa] rounded-[26px] shadow-[0_32px_90px_-16px_rgba(23,23,21,0.45)] border border-[#e0dcd5] overflow-hidden max-h-[94dvh] flex flex-col my-auto"
+            className="relative w-full max-w-xl bg-[#fffdfa] rounded-[26px] shadow-[0_32px_90px_-16px_rgba(23,23,21,0.45)] border border-[#e0dcd5] overflow-hidden max-h-[90dvh] flex flex-col my-auto"
           >
             <div className="nova-paper-grain bg-[#171715] text-white px-5 py-4 sm:px-6 sm:py-5 relative shrink-0">
               <button
@@ -364,7 +365,10 @@ export function ApplyModal() {
               )}
             </div>
 
-            <div className="overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 flex-1 overscroll-contain">
+            <div
+              data-lenis-prevent
+              className="overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 flex-1 min-h-0 overscroll-contain"
+            >
               {submittedRecord ? (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}

@@ -139,6 +139,7 @@ export function NovaSelect({
         {isOpen && (
           <motion.ul
             role="listbox"
+            data-lenis-prevent
             initial={{ opacity: 0, y: openUpward ? 6 : -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: openUpward ? 4 : -4, scale: 0.98 }}
