@@ -42,7 +42,7 @@ export function EmiCalculatorSection() {
 
   return (
     <section id="calculator" className="py-20 lg:py-24 bg-[#fbfaf7] relative">
-      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-14 2xl:px-20">
         <Reveal className="text-center max-w-[780px] mx-auto mb-14">
           <div className="nova-eyebrow mb-4">
             <span>

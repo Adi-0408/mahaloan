@@ -27,7 +27,7 @@ export function Footer() {
         style={{ y: footerY, scale: footerScale }}
         className="nova-paper-grain relative z-30 bg-[#171715] text-[#bcb8af] text-xs rounded-t-[28px] sm:rounded-t-[36px] mt-4 border-t border-white/10"
       >
-        <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 py-16">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-14 2xl:px-20 py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
             <div className="lg:col-span-2 space-y-4">
               <div className="flex items-center gap-3">

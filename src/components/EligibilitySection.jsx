@@ -12,6 +12,7 @@ import {
   ScrollFocusFrame,
   TactileSlider,
 } from "./motion/MotionPrimitives.jsx";
+import { NovaSelect } from "./NovaSelect.jsx";
 
 function getEligibilityTier(maxLoanAmount, lang) {
   if (maxLoanAmount > 1500000) {
@@ -98,7 +99,7 @@ export function EligibilitySection() {
       id="eligibility"
       className="py-20 lg:py-24 bg-[#f3efe7] border-y border-[#e2dcd2] relative"
     >
-      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-14 2xl:px-20">
         <Reveal className="text-center max-w-[780px] mx-auto mb-14">
           <div className="nova-eyebrow mb-4">
             <span>
@@ -126,8 +127,8 @@ export function EligibilitySection() {
         </Reveal>
 
         <ScrollFocusFrame yRange={30} minScale={0.968}>
-          <div className="w-full bg-[#fffdfa] rounded-[28px] border border-[#e0dcd5] shadow-[0_24px_56px_-34px_rgba(23,23,21,0.14)] overflow-hidden grid lg:grid-cols-12">
-            <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10 space-y-6">
+          <div className="w-full bg-[#fffdfa] rounded-[28px] border border-[#e0dcd5] shadow-[0_24px_56px_-34px_rgba(23,23,21,0.14)] overflow-visible grid lg:grid-cols-12">
+            <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10 space-y-6 rounded-t-[28px] lg:rounded-l-[28px] lg:rounded-tr-none">
               <div className="space-y-2.5">
                 <div className="flex flex-wrap justify-between items-baseline gap-2">
                   <label className="text-sm font-bold text-[#171715]">
@@ -209,35 +210,42 @@ export function EligibilitySection() {
                       en: "Tenure",
                     })}
                   </label>
-                  <select
+                  <NovaSelect
                     value={tenureYears}
-                    onChange={(e) => setTenureYears(Number(e.target.value))}
-                    className="w-full px-3.5 py-3 rounded-xl border border-[#d9d3c8] text-sm font-semibold bg-[#f7f4ee] text-[#171715] transition-colors hover:border-[#ae886b]"
-                  >
-                    <option value={1}>
-                      1 {pickLang(lang, { mr: "वर्ष", hi: "वर्ष", en: "Year" })}
-                    </option>
-                    <option value={3}>
-                      3{" "}
-                      {pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}
-                    </option>
-                    <option value={5}>
-                      5{" "}
-                      {pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}
-                    </option>
-                    <option value={7}>
-                      7{" "}
-                      {pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}
-                    </option>
-                    <option value={10}>
-                      10{" "}
-                      {pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}
-                    </option>
-                    <option value={20}>
-                      20{" "}
-                      {pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}
-                    </option>
-                  </select>
+                    onChange={(val) => setTenureYears(Number(val))}
+                    ariaLabel={pickLang(lang, {
+                      mr: "कर्ज कालावधी",
+                      hi: "ऋण अवधि",
+                      en: "Tenure",
+                    })}
+                    className="bg-[#f7f4ee] border-[#d9d3c8]"
+                    options={[
+                      {
+                        value: 1,
+                        label: `1 ${pickLang(lang, { mr: "वर्ष", hi: "वर्ष", en: "Year" })}`,
+                      },
+                      {
+                        value: 3,
+                        label: `3 ${pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}`,
+                      },
+                      {
+                        value: 5,
+                        label: `5 ${pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}`,
+                      },
+                      {
+                        value: 7,
+                        label: `7 ${pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}`,
+                      },
+                      {
+                        value: 10,
+                        label: `10 ${pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}`,
+                      },
+                      {
+                        value: 20,
+                        label: `20 ${pickLang(lang, { mr: "वर्षे", hi: "वर्ष", en: "Years" })}`,
+                      },
+                    ]}
+                  />
                 </div>
 
                 <div>
@@ -248,47 +256,58 @@ export function EligibilitySection() {
                       en: "Expected Rate",
                     })}
                   </label>
-                  <select
+                  <NovaSelect
                     value={expectedRate}
-                    onChange={(e) => setExpectedRate(Number(e.target.value))}
-                    className="w-full px-3.5 py-3 rounded-xl border border-[#d9d3c8] text-sm font-semibold bg-[#f7f4ee] text-[#171715] transition-colors hover:border-[#ae886b]"
-                  >
-                    <option value={7}>
-                      {pickLang(lang, {
-                        mr: "7.0% (कृषी कर्ज)",
-                        hi: "7.0% (कृषि ऋण)",
-                        en: "7.0% (Kisan Loan)",
-                      })}
-                    </option>
-                    <option value={8.4}>
-                      {pickLang(lang, {
-                        mr: "8.4% (गृह कर्ज)",
-                        hi: "8.4% (गृह ऋण)",
-                        en: "8.4% (Home Loan)",
-                      })}
-                    </option>
-                    <option value={8.7}>
-                      {pickLang(lang, {
-                        mr: "8.7% (वाहन कर्ज)",
-                        hi: "8.7% (वाहन ऋण)",
-                        en: "8.7% (Vehicle Loan)",
-                      })}
-                    </option>
-                    <option value={10.5}>
-                      {pickLang(lang, {
-                        mr: "10.5% (वैयक्तिक कर्ज)",
-                        hi: "10.5% (व्यक्तिगत ऋण)",
-                        en: "10.5% (Personal Loan)",
-                      })}
-                    </option>
-                    <option value={11.2}>
-                      {pickLang(lang, {
-                        mr: "11.2% (व्यवसाय कर्ज)",
-                        hi: "11.2% (व्यापार ऋण)",
-                        en: "11.2% (Business Loan)",
-                      })}
-                    </option>
-                  </select>
+                    onChange={(val) => setExpectedRate(Number(val))}
+                    ariaLabel={pickLang(lang, {
+                      mr: "अपेक्षित व्याजदर",
+                      hi: "अपेक्षित ब्याज दर",
+                      en: "Expected Rate",
+                    })}
+                    className="bg-[#f7f4ee] border-[#d9d3c8]"
+                    options={[
+                      {
+                        value: 7,
+                        label: pickLang(lang, {
+                          mr: "7.0% (कृषी कर्ज)",
+                          hi: "7.0% (कृषि ऋण)",
+                          en: "7.0% (Kisan Loan)",
+                        }),
+                      },
+                      {
+                        value: 8.4,
+                        label: pickLang(lang, {
+                          mr: "8.4% (गृह कर्ज)",
+                          hi: "8.4% (गृह ऋण)",
+                          en: "8.4% (Home Loan)",
+                        }),
+                      },
+                      {
+                        value: 8.7,
+                        label: pickLang(lang, {
+                          mr: "8.7% (वाहन कर्ज)",
+                          hi: "8.7% (वाहन ऋण)",
+                          en: "8.7% (Vehicle Loan)",
+                        }),
+                      },
+                      {
+                        value: 10.5,
+                        label: pickLang(lang, {
+                          mr: "10.5% (वैयक्तिक कर्ज)",
+                          hi: "10.5% (व्यक्तिगत ऋण)",
+                          en: "10.5% (Personal Loan)",
+                        }),
+                      },
+                      {
+                        value: 11.2,
+                        label: pickLang(lang, {
+                          mr: "11.2% (व्यवसाय कर्ज)",
+                          hi: "11.2% (व्यापार ऋण)",
+                          en: "11.2% (Business Loan)",
+                        }),
+                      },
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -304,7 +323,7 @@ export function EligibilitySection() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 nova-paper-grain bg-[#171715] p-6 sm:p-10 text-white flex flex-col justify-between">
+            <div className="lg:col-span-5 nova-paper-grain bg-[#171715] p-6 sm:p-10 text-white flex flex-col justify-between rounded-b-[28px] lg:rounded-r-[28px] lg:rounded-bl-none">
               <div className="space-y-6">
                 <div>
                   <AnimatePresence mode="wait">

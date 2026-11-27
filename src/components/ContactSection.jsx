@@ -8,6 +8,7 @@ import {
   RollButton,
   ScrollFocusFrame,
 } from "./motion/MotionPrimitives.jsx";
+import { NovaSelect } from "./NovaSelect.jsx";
 
 const REGIONAL_CENTERS = [
   { mr: "मुंबई (BKC)", hi: "मुंबई (BKC)", en: "Mumbai (BKC)" },
@@ -88,7 +89,7 @@ export function ContactSection() {
 
   return (
     <section id="contact" className="py-20 lg:py-24 bg-[#fbfaf7] relative">
-      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-14 2xl:px-20">
         <Reveal className="text-center max-w-[780px] mx-auto mb-16">
           <div className="nova-eyebrow mb-4">
             <span>
@@ -328,59 +329,72 @@ export function ContactSection() {
                         en: "Loan Product Interested In",
                       })}
                     </label>
-                    <select
+                    <NovaSelect
+                      name="loanType"
                       value={formState.loanType}
-                      onChange={(e) =>
+                      onChange={(val) =>
                         setFormState((prev) => ({
                           ...prev,
-                          loanType: e.target.value,
+                          loanType: val,
                         }))
                       }
-                      className="w-full px-3.5 py-3 rounded-xl border border-[#d9d4ca] bg-[#fbfaf7] text-sm font-semibold text-[#171715] focus:border-[#ae886b] focus:bg-white transition-all"
-                    >
-                      <option value="personal">
-                        {pickLang(lang, {
-                          mr: "वैयक्तिक कर्ज (Personal Loan)",
-                          hi: "व्यक्तिगत ऋण (Personal Loan)",
-                          en: "Personal Loan",
-                        })}
-                      </option>
-                      <option value="home">
-                        {pickLang(lang, {
-                          mr: "गृह कर्ज (Home Loan)",
-                          hi: "गृह ऋण (Home Loan)",
-                          en: "Home Loan",
-                        })}
-                      </option>
-                      <option value="business">
-                        {pickLang(lang, {
-                          mr: "व्यवसाय कर्ज (Business Loan)",
-                          hi: "व्यापार ऋण (Business Loan)",
-                          en: "Business Loan",
-                        })}
-                      </option>
-                      <option value="kisan">
-                        {pickLang(lang, {
-                          mr: "कृषी / शेती कर्ज (Kisan Loan)",
-                          hi: "कृषि / किसान ऋण (Kisan Loan)",
-                          en: "Agriculture / Kisan Loan",
-                        })}
-                      </option>
-                      <option value="gold">
-                        {pickLang(lang, {
-                          mr: "सुवर्ण कर्ज (Gold Loan)",
-                          hi: "स्वर्ण ऋण (Gold Loan)",
-                          en: "Gold Loan",
-                        })}
-                      </option>
-                      <option value="vehicle">
-                        {pickLang(lang, {
-                          mr: "वाहन कर्ज (Vehicle Loan)",
-                          hi: "वाहन ऋण (Vehicle Loan)",
-                          en: "Vehicle Loan",
-                        })}
-                      </option>
-                    </select>
+                      ariaLabel={pickLang(lang, {
+                        mr: "कोणत्या कर्जात रस आहे?",
+                        hi: "किस ऋण योजना में रुचि है?",
+                        en: "Loan Product Interested In",
+                      })}
+                      className="bg-[#fbfaf7] border-[#d9d4ca] py-3"
+                      options={[
+                        {
+                          value: "personal",
+                          label: pickLang(lang, {
+                            mr: "वैयक्तिक कर्ज (Personal Loan)",
+                            hi: "व्यक्तिगत ऋण (Personal Loan)",
+                            en: "Personal Loan",
+                          }),
+                        },
+                        {
+                          value: "home",
+                          label: pickLang(lang, {
+                            mr: "गृह कर्ज (Home Loan)",
+                            hi: "गृह ऋण (Home Loan)",
+                            en: "Home Loan",
+                          }),
+                        },
+                        {
+                          value: "business",
+                          label: pickLang(lang, {
+                            mr: "व्यवसाय कर्ज (Business Loan)",
+                            hi: "व्यापार ऋण (Business Loan)",
+                            en: "Business Loan",
+                          }),
+                        },
+                        {
+                          value: "kisan",
+                          label: pickLang(lang, {
+                            mr: "कृषी / शेती कर्ज (Kisan Loan)",
+                            hi: "कृषि / किसान ऋण (Kisan Loan)",
+                            en: "Agriculture / Kisan Loan",
+                          }),
+                        },
+                        {
+                          value: "gold",
+                          label: pickLang(lang, {
+                            mr: "सुवर्ण कर्ज (Gold Loan)",
+                            hi: "स्वर्ण ऋण (Gold Loan)",
+                            en: "Gold Loan",
+                          }),
+                        },
+                        {
+                          value: "vehicle",
+                          label: pickLang(lang, {
+                            mr: "वाहन कर्ज (Vehicle Loan)",
+                            hi: "वाहन ऋण (Vehicle Loan)",
+                            en: "Vehicle Loan",
+                          }),
+                        },
+                      ]}
+                    />
                   </div>
 
                   <div>

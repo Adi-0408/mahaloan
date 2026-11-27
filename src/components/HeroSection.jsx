@@ -72,9 +72,9 @@ export function HeroSection() {
     <section
       id="home"
       ref={heroRef}
-      className="nova-paper-grain relative overflow-hidden bg-[#fbfaf7] text-[#171715] pt-6 pb-16 lg:pt-10 lg:pb-20"
+      className="nova-paper-grain relative overflow-hidden bg-[#fbfaf7] text-[#171715] pt-5 pb-12 lg:pt-8 lg:pb-16"
     >
-      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-14 2xl:px-20 relative z-10">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <motion.div
             style={{ y: copyY, opacity: copyOpacity }}
@@ -99,7 +99,7 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.72, delay: 0.08, ease: EDITORIAL_EASE }}
-              className="text-[32px] sm:text-[48px] lg:text-[56px] xl:text-[64px] font-bold tracking-[-0.055em] leading-[1.06] text-[#171715]"
+              className="text-[clamp(2rem,4.1vw,4rem)] font-bold tracking-[-0.055em] leading-[1.06] text-[#171715]"
             >
               {lang === "mr" ? (
                 headlineMr
@@ -277,7 +277,7 @@ export function HeroSection() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.85, delay: 0.14, ease: EDITORIAL_EASE }}
               style={{ y: visualY, rotate: visualRotate, scale: visualScale }}
-              className="nova-hero-frame w-full max-w-[460px] lg:max-w-[560px] xl:max-w-[600px]"
+              className="nova-hero-frame w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[460px] xl:max-w-[540px] 2xl:max-w-[580px]"
             >
               <img
                 src="/assets/nova-hero.jpg"

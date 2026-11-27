@@ -102,7 +102,7 @@ export function Header() {
       }`}
     >
       <div className="bg-[#171715] text-[#e8e3db] text-xs py-1.5">
-        <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 flex flex-wrap justify-between items-center gap-2">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-14 2xl:px-20 flex flex-wrap justify-between items-center gap-2">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#ae886b] text-[#171715]">
               {pickLang(lang, { mr: "ऑफर", hi: "ऑफर", en: "Offer" })}
@@ -148,7 +148,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-14 2xl:px-20">
         <div
           className={`flex items-center justify-between gap-4 transition-all duration-300 ${
             isScrolled ? "h-[60px]" : "h-[68px]"
@@ -160,7 +160,7 @@ export function Header() {
             </div>
             <div>
               <div className="flex items-center gap-2 leading-none">
-                <span className="text-xl font-black tracking-[-0.04em] text-[#171715]">
+                <span className="text-lg xl:text-xl font-black tracking-[-0.04em] text-[#171715]">
                   {companyName}
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#f1e7dd] text-[#896347] font-bold border border-[#e0cdbb]">
@@ -173,12 +173,12 @@ export function Header() {
             </div>
           </a>
 
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-9">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7 2xl:gap-9">
             {NAV_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="nova-nav-link text-[15px] font-semibold text-[#32322e] hover:text-[#171715] transition-colors whitespace-nowrap"
+                className="nova-nav-link text-sm xl:text-[15px] font-semibold text-[#32322e] hover:text-[#171715] transition-colors whitespace-nowrap"
               >
                 {pickLang(lang, {
                   mr: item.labelMr,

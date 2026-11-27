@@ -25,6 +25,7 @@ import {
   openExternalUrl,
 } from "../utils/whatsapp.js";
 import { EDITORIAL_EASE, RollButton } from "./motion/MotionPrimitives.jsx";
+import { NovaSelect } from "./NovaSelect.jsx";
 import { WhatsAppIcon } from "./WhatsAppIcon.jsx";
 
 const WIZARD_STEPS = [
@@ -898,48 +899,62 @@ export function ApplyModal() {
                                 en: "Employment Type *",
                               })}
                             </label>
-                            <select
+                            <NovaSelect
                               name="employment"
                               value={formData.employment}
-                              onChange={handleFieldChange}
-                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#d9d4ca] text-sm font-semibold text-[#171715] bg-white"
-                            >
-                              <option value="Salaried">
-                                {pickLang(lang, {
-                                  mr: "वेतनधारक (Salaried / नोकरी)",
-                                  hi: "वेतनभोगी (Salaried / नौकरी)",
-                                  en: "Salaried Employee",
-                                })}
-                              </option>
-                              <option value="Self-Employed">
-                                {pickLang(lang, {
-                                  mr: "व्यावसायिक / दुकानदार (Business)",
-                                  hi: "व्यवसायी / दुकानदार (Business)",
-                                  en: "Self-Employed / Business",
-                                })}
-                              </option>
-                              <option value="Farmer">
-                                {pickLang(lang, {
-                                  mr: "शेतकरी बंधू (Farmer / Agriculture)",
-                                  hi: "किसान (Farmer / कृषि)",
-                                  en: "Farmer / Agriculturalist",
-                                })}
-                              </option>
-                              <option value="Professional">
-                                {pickLang(lang, {
-                                  mr: "प्रोफेशनल (डॉक्टर / सीए / वकील)",
-                                  hi: "पेशेवर (डॉक्टर / सीए / वकील)",
-                                  en: "Doctor / CA / Lawyer",
-                                })}
-                              </option>
-                              <option value="Other">
-                                {pickLang(lang, {
-                                  mr: "इतर (Other)",
-                                  hi: "अन्य (Other)",
-                                  en: "Other",
-                                })}
-                              </option>
-                            </select>
+                              onChange={(val) =>
+                                handleFieldChange({
+                                  target: { name: "employment", value: val },
+                                })
+                              }
+                              ariaLabel={pickLang(lang, {
+                                mr: "रोजगाराचा प्रकार",
+                                hi: "रोजगार का प्रकार",
+                                en: "Employment Type",
+                              })}
+                              options={[
+                                {
+                                  value: "Salaried",
+                                  label: pickLang(lang, {
+                                    mr: "वेतनधारक (Salaried / नोकरी)",
+                                    hi: "वेतनभोगी (Salaried / नौकरी)",
+                                    en: "Salaried Employee",
+                                  }),
+                                },
+                                {
+                                  value: "Self-Employed",
+                                  label: pickLang(lang, {
+                                    mr: "व्यावसायिक / दुकानदार (Business)",
+                                    hi: "व्यवसायी / दुकानदार (Business)",
+                                    en: "Self-Employed / Business",
+                                  }),
+                                },
+                                {
+                                  value: "Farmer",
+                                  label: pickLang(lang, {
+                                    mr: "शेतकरी बंधू (Farmer / Agriculture)",
+                                    hi: "किसान (Farmer / कृषि)",
+                                    en: "Farmer / Agriculturalist",
+                                  }),
+                                },
+                                {
+                                  value: "Professional",
+                                  label: pickLang(lang, {
+                                    mr: "प्रोफेशनल (डॉक्टर / सीए / वकील)",
+                                    hi: "पेशेवर (डॉक्टर / सीए / वकील)",
+                                    en: "Doctor / CA / Lawyer",
+                                  }),
+                                },
+                                {
+                                  value: "Other",
+                                  label: pickLang(lang, {
+                                    mr: "इतर (Other)",
+                                    hi: "अन्य (Other)",
+                                    en: "Other",
+                                  }),
+                                },
+                              ]}
+                            />
                           </div>
 
                           {formData.employment === "Other" && (
@@ -1048,22 +1063,28 @@ export function ApplyModal() {
                                 en: "Select Loan Type *",
                               })}
                             </label>
-                            <select
+                            <NovaSelect
                               name="loanType"
                               value={formData.loanType}
-                              onChange={handleFieldChange}
-                              className="w-full px-3.5 py-2.5 rounded-xl border border-[#d9d4ca] text-sm font-semibold text-[#171715] bg-white"
-                            >
-                              {loanProducts.map((product) => (
-                                <option key={product.id} value={product.id}>
-                                  {pickLang(lang, {
-                                    mr: `${product.nameMr} (@ ${product.rate})`,
-                                    hi: `${product.nameHi || product.nameEn} (@ ${product.rate})`,
-                                    en: `${product.nameEn} (@ ${product.rate})`,
-                                  })}
-                                </option>
-                              ))}
-                            </select>
+                              onChange={(val) =>
+                                handleFieldChange({
+                                  target: { name: "loanType", value: val },
+                                })
+                              }
+                              ariaLabel={pickLang(lang, {
+                                mr: "कर्ज योजना निवडा",
+                                hi: "ऋण योजना चुनें",
+                                en: "Select Loan Type",
+                              })}
+                              options={loanProducts.map((product) => ({
+                                value: product.id,
+                                label: pickLang(lang, {
+                                  mr: `${product.nameMr} (@ ${product.rate})`,
+                                  hi: `${product.nameHi || product.nameEn} (@ ${product.rate})`,
+                                  en: `${product.nameEn} (@ ${product.rate})`,
+                                }),
+                              }))}
+                            />
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1098,69 +1119,46 @@ export function ApplyModal() {
                                   en: "Tenure (Months) *",
                                 })}
                               </label>
-                              <select
+                              <NovaSelect
                                 name="tenure"
                                 value={formData.tenure}
-                                onChange={handleFieldChange}
-                                className="w-full px-3.5 py-2.5 rounded-xl border border-[#d9d4ca] text-sm font-semibold text-[#171715] bg-white"
-                              >
-                                <option value={12}>
-                                  12{" "}
-                                  {pickLang(lang, {
-                                    mr: "महिने (1 वर्ष)",
-                                    hi: "महीने (1 वर्ष)",
-                                    en: "Months (1 Yr)",
-                                  })}
-                                </option>
-                                <option value={24}>
-                                  24{" "}
-                                  {pickLang(lang, {
-                                    mr: "महिने (2 वर्षे)",
-                                    hi: "महीने (2 वर्ष)",
-                                    en: "Months (2 Yrs)",
-                                  })}
-                                </option>
-                                <option value={36}>
-                                  36{" "}
-                                  {pickLang(lang, {
-                                    mr: "महिने (3 वर्षे)",
-                                    hi: "महीने (3 वर्ष)",
-                                    en: "Months (3 Yrs)",
-                                  })}
-                                </option>
-                                <option value={60}>
-                                  60{" "}
-                                  {pickLang(lang, {
-                                    mr: "महिने (5 वर्षे)",
-                                    hi: "महीने (5 वर्ष)",
-                                    en: "Months (5 Yrs)",
-                                  })}
-                                </option>
-                                <option value={84}>
-                                  84{" "}
-                                  {pickLang(lang, {
-                                    mr: "महिने (7 वर्षे)",
-                                    hi: "महीने (7 वर्ष)",
-                                    en: "Months (7 Yrs)",
-                                  })}
-                                </option>
-                                <option value={120}>
-                                  120{" "}
-                                  {pickLang(lang, {
-                                    mr: "महिने (10 वर्षे)",
-                                    hi: "महीने (10 वर्ष)",
-                                    en: "Months (10 Yrs)",
-                                  })}
-                                </option>
-                                <option value={240}>
-                                  240{" "}
-                                  {pickLang(lang, {
-                                    mr: "महिने (20 वर्षे)",
-                                    hi: "महीने (20 वर्ष)",
-                                    en: "Months (20 Yrs)",
-                                  })}
-                                </option>
-                              </select>
+                                onChange={(val) =>
+                                  handleFieldChange({
+                                    target: { name: "tenure", value: Number(val) },
+                                  })
+                                }
+                                ariaLabel={pickLang(lang, {
+                                  mr: "परतफेड कालावधी",
+                                  hi: "भुगतान अवधि",
+                                  en: "Tenure (Months)",
+                                })}
+                                options={[12, 24, 36, 60, 84, 120, 240].map(
+                                  (m) => {
+                                    const yrs = m / 12;
+                                    const unit =
+                                      yrs === 1
+                                        ? pickLang(lang, {
+                                            mr: "वर्ष",
+                                            hi: "वर्ष",
+                                            en: "Yr",
+                                          })
+                                        : pickLang(lang, {
+                                            mr: "वर्षे",
+                                            hi: "वर्ष",
+                                            en: "Yrs",
+                                          });
+                                    const moWord = pickLang(lang, {
+                                      mr: "महिने",
+                                      hi: "महीने",
+                                      en: "Months",
+                                    });
+                                    return {
+                                      value: m,
+                                      label: `${m} ${moWord} (${yrs} ${unit})`,
+                                    };
+                                  },
+                                )}
+                              />
                             </div>
                           </div>
 

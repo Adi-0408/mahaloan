@@ -8,6 +8,7 @@ import { EDITORIAL_EASE } from "./motion/MotionPrimitives.jsx";
  */
 export function NovaSelect({
   id,
+  name,
   value,
   onChange,
   options,
@@ -46,8 +47,18 @@ export function NovaSelect({
   const toggleOpen = () => {
     if (!isOpen && buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      setOpenUpward(spaceBelow < 220 && rect.top > 220);
+      const scrollParent = buttonRef.current.closest(
+        '[role="dialog"] .overflow-y-auto',
+      );
+      const bottomLimit = scrollParent
+        ? scrollParent.getBoundingClientRect().bottom
+        : window.innerHeight;
+      const topLimit = scrollParent
+        ? scrollParent.getBoundingClientRect().top
+        : 0;
+      const spaceBelow = bottomLimit - rect.bottom;
+      const spaceAbove = rect.top - topLimit;
+      setOpenUpward(spaceBelow < 220 && spaceAbove > spaceBelow);
       setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
     }
     setIsOpen((prev) => !prev);
@@ -102,6 +113,7 @@ export function NovaSelect({
       <button
         ref={buttonRef}
         id={id}
+        data-name={name}
         type="button"
         role="combobox"
         aria-label={ariaLabel}
@@ -109,7 +121,7 @@ export function NovaSelect({
         aria-haspopup="listbox"
         onClick={toggleOpen}
         onKeyDown={handleKeyDown}
-        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-semibold text-[#171715] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer hover:border-[#ae886b] ${
+        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm font-semibold text-[#171715] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer hover:border-[#ae886b] ${
           hasError ? "border-red-500 bg-red-50" : className
         }`}
       >
@@ -144,11 +156,9 @@ export function NovaSelect({
                   role="option"
                   aria-selected={isSelected}
                   onMouseEnter={() => setHighlightedIndex(index)}
-                  onMouseDown={(event) => {
-                    event.preventDefault();
-                    selectOption(option);
-                  }}
-                  className={`px-3 py-2 rounded-xl text-sm flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => selectOption(option)}
+                  className={`px-3 py-2.5 rounded-xl text-sm flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                     isSelected
                       ? "bg-[#f4ece2] text-[#171715] font-bold"
                       : isHighlighted

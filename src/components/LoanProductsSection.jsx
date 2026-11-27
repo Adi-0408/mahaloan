@@ -62,7 +62,7 @@ export function LoanProductsSection() {
       id="loans"
       className="py-20 lg:py-24 bg-[#f3efe7] border-y border-[#e2dcd2] relative"
     >
-      <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-14 2xl:px-20">
         <Reveal className="text-center max-w-[780px] mx-auto mb-12">
           <div className="nova-eyebrow mb-4">
             <span>
@@ -169,7 +169,7 @@ export function LoanProductsSection() {
                           })}
                         </h3>
 
-                        <p className="text-[13px] text-[#6e6c63] mt-2 leading-[1.7] min-h-[46px]">
+                        <p className="text-[13px] text-[#6e6c63] mt-2 leading-[1.7] min-h-[44px] sm:min-h-[48px] lg:min-h-[68px] xl:min-h-[48px]">
                           {pickLang(lang, {
                             mr: product.descMr,
                             hi: product.descHi || product.descEn,
