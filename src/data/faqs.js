@@ -1,0 +1,42 @@
+export const DEFAULT_FAQS = [
+  {
+    qMr: "कर्ज मिळवण्यासाठी किमान सिबिल (CIBIL) स्कोअर किती असावा लागतो?",
+    qHi: "ऋण प्राप्त करने के लिए न्यूनतम CIBIL स्कोर कितना होना चाहिए?",
+    qEn: "What is the minimum CIBIL score required for a loan?",
+    aMr: "वैयक्तिक आणि व्यवसाय कर्जासाठी सामान्यतः 700 किंवा त्याहून अधिक सिबिल स्कोअर उत्तम मानला जातो. परंतु सुवर्ण कर्ज (Gold Loan) किंवा तारण कर्जासाठी कमी सिबिल स्कोअर असला तरीही कर्ज सहज मिळते.",
+    aHi: "व्यक्तिगत और व्यापार ऋण के लिए सामान्यतः 700 या उससे अधिक CIBIL स्कोर उत्तम माना जाता है। हालांकि गोल्ड लोन और सुरक्षित ऋण कम स्कोर पर भी आसानी से मिल सकते हैं।",
+    aEn: "A CIBIL score of 700+ is ideal for unsecured personal and business loans. However, for Gold Loans and secured loans, applications can still be approved with lower credit scores.",
+  },
+  {
+    qMr: "अर्ज केल्यानंतर कर्ज मंजूर होण्यास किती वेळ लागतो?",
+    qHi: "आवेदन के बाद ऋण स्वीकृति और वितरण में कितना समय लगता है?",
+    qEn: "How long does loan approval and disbursal take?",
+    aMr: "कागदपत्रे योग्य असल्यास वैयक्तिक आणि सुवर्ण कर्ज केवळ 30 मिनिटे ते 24 तासांच्या आत मंजूर होऊन खात्यात जमा केले जाते. गृह कर्ज आणि व्यावसायिक कर्जासाठी 2 ते 4 कामकाजाचे दिवस लागतात.",
+    aHi: "दस्तावेज सही होने पर व्यक्तिगत और स्वर्ण ऋण 30 मिनट से 24 घंटे के भीतर स्वीकृत होकर खाते में आ जाते हैं। गृह व बड़े व्यापार ऋण में 2 से 4 कार्य दिवस लगते हैं।",
+    aEn: "Personal and Gold loans are sanctioned within 30 minutes to 24 hours upon document verification. Home and large Business loans typically take 2 to 4 working days.",
+  },
+  {
+    qMr: "कर्ज अर्जासाठी कोणती कागदपत्रे आवश्यक आहेत?",
+    qHi: "ऋण आवेदन के लिए कौन-कौन से दस्तावेज आवश्यक हैं?",
+    qEn: "What documents are required to apply for a loan?",
+    aMr: "1. पॅन कार्ड (PAN Card), 2. आधार कार्ड (Aadhaar Card), 3. मागील 3 ते 6 महिन्यांचे बँक स्टेटमेंट, 4. पगारदार असल्यास सॅलरी स्लिप्स किंवा व्यावसायिक असल्यास आयटीआर/जीएसटी, 5. पासपोर्ट साईज फोटो.",
+    aHi: "1. पैन कार्ड (PAN Card), 2. आधार कार्ड (Aadhaar Card), 3. पिछले 3-6 महीनों का बैंक स्टेटमेंट, 4. वेतनभोगी के लिए सैलरी स्लिप या व्यवसाय के लिए ITR/GST, 5. पासपोर्ट फोटो।",
+    aEn: "1. PAN Card, 2. Aadhaar Card, 3. Last 3-6 months Bank Statements, 4. Salary slips (for salaried) or ITR/GST (for self-employed), 5. Passport photo.",
+  },
+  {
+    qMr: "वेळेपूर्वी कर्जाची परतफेड (Prepayment / Foreclosure) करता येते का?",
+    qHi: "क्या अवधि समाप्त होने से पहले ऋण का पूर्व-भुगतान (Prepayment / Foreclosure) कर सकते हैं?",
+    qEn: "Can I prepay or foreclose my loan before tenure ends?",
+    aMr: "होय, तुम्ही कधीही तुमच्या कर्जाची मुदतीपूर्वी परतफेड करू शकता. फ्लोटिंग रेटवरील गृहकर्जांवर कोणताही प्री-पेमेंट दंड आकारला जात नाही.",
+    aHi: "हां, आप कभी भी अपने ऋण का समय-पूर्व भुगतान कर सकते हैं। फ्लोटिंग-रेट गृह ऋण पर कोई फोरक्लोजर शुल्क नहीं लगता है।",
+    aEn: "Yes, you can prepay or foreclose your loan anytime. Floating-rate home loans incur zero foreclosure penalties.",
+  },
+  {
+    qMr: "शेतकऱ्यांसाठी पीक किंवा शेती कर्ज कसे उपलब्ध होते?",
+    qHi: "किसानों को कृषि या ट्रैक्टर ऋण कैसे प्राप्त होता है?",
+    qEn: "How can farmers apply for Agriculture or Tractor Loans?",
+    aMr: "शेतकरी बंधू त्यांच्या 7/12 उतारा, 8-अ आणि आधार कार्डाच्या आधारे 7% सवलतीच्या व्याजदराने शेती, पाईपलाईन, ठिबक सिंचन व अवजारे खरेदीसाठी कर्ज मिळवू शकतात.",
+    aHi: "किसान भाई अपने 7/12, 8-A भूमि रिकॉर्ड और आधार कार्ड के माध्यम से 7% वार्षिक रियायती ब्याज दर पर बीज, सिंचाई, ट्रैक्टर व कृषि उपकरणों के लिए ऋण पा सकते हैं।",
+    aEn: "Farmers can apply using 7/12 and 8-A land extract documents at subsidized rates starting from 7% p.a. for seeds, irrigation, machinery, and equipment.",
+  },
+];
